@@ -1,0 +1,4 @@
+{{- /* Linux uses the Stow packages in the repo root, so chezmoi only acts on Windows. */ -}}
+{{ if ne .chezmoi.os "windows" }}
+*
+{{ end }}
