@@ -10,25 +10,6 @@
     "terminal": {
         "dock": "bottom"
     },
-    "ssh_connections": [
-        {
-            "host": "warpserver",
-            "username": "brad",
-            "args": [],
-            "projects": [
-                {
-                    "paths": [
-                        "/home/brad"
-                    ]
-                },
-                {
-                    "paths": [
-                        "/home/brad/code/lumix"
-                    ]
-                }
-            ]
-        }
-    ],
     "language_models": {
         "opencode": {
             "show_go_models": false
