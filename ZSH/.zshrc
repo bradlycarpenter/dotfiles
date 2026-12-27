@@ -57,6 +57,7 @@ alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 alias ll='ls -alF'
 alias la='ls -A'
+alias nvim-hm='NVIM_APPNAME=nvim-hm nvim'
 
 # ---- zoxide ----
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
