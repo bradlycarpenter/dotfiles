@@ -45,6 +45,16 @@
         "use_system_clipboard": "always"
     },
     "agent": {
+      "enable_feedback": false,
+      "expand_terminal_card": false,
+      "expand_edit_card": false,
+      "auto_compact": {
+         "threshold": "40%"
+      },
+      "threads_sidebar": {
+         "auto_open": false
+      },
+      "button": true,
         "dock": "left",
         "thinking_display": "always_collapsed",
         "favorite_models": [],
@@ -57,7 +67,7 @@
                 "fast": false,
                 "model": "opus",
                 "effort": "medium",
-                "mode": "plan"
+                "mode": "auto"
             },
             "type": "registry"
         },
@@ -72,7 +82,7 @@
     "show_edit_predictions": false,
     "restore_on_startup": "launchpad",
     "tab_size": 2,
-    "disable_ai": true,
+    "disable_ai": false,
     "cli_default_open_behavior": "existing_window",
     "diff_view_style": "unified",
     "diagnostics": {
@@ -118,6 +128,7 @@
         "min_line_number_digits": 0
     },
     "project_panel": {
+        "hide_hidden": false,
         "folder_indicator": "icon",
         "auto_reveal_entries": false,
         "file_icons": true,

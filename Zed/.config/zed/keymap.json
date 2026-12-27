@@ -3,8 +3,8 @@
     "context": "Editor",
     "bindings": {
       "ctrl-shift-enter": "editor::NewlineAbove",
-      "ctrl-enter": "editor::NewlineBelow"
-    }
+      "ctrl-enter": "editor::NewlineBelow",
+    },
   },
   {
     "context": "",
@@ -13,6 +13,6 @@
       "ctrl-alt-b": "workspace::ToggleLeftDock",
       "cmd-b": "workspace::ToggleRightDock",
       "cmd-shift-b": "workspace::ToggleLeftDock",
-    }
-  }
+    },
+  },
 ]
