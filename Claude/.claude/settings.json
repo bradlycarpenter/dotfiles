@@ -6,6 +6,7 @@
     "commit": "",
     "pr": ""
   },
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -23,6 +24,7 @@
     "linear@claude-plugins-official": true,
     "context7@claude-plugins-official": true
   },
+  "extraKnownMarketplaces": {},
   "outputStyle": "Concise",
   "feedbackDrafts": "off",
   "effortLevel": "medium",
@@ -34,11 +36,11 @@
       "effortLevel": "medium"
     }
   },
+  "tui": "fullscreen",
   "autoMemoryEnabled": false,
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
   "preferredNotifChannel": "terminal_bell",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "model": "opus"
+  "agentPushNotifEnabled": true
 }
