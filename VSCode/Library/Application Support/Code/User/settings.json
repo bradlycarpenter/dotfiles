@@ -1,0 +1,112 @@
+{
+  //---------------------------Main Editor Settings------------------------------
+  "editor.linkedEditing": true,
+  "editor.fontLigatures": true,
+  "editor.lineHeight": 1.2,
+  "editor.fontFamily": "JetBrainsMono Nerd Font",
+  "editor.fontSize": 16,
+  "editor.minimap.maxColumn": 80,
+  "editor.scrollbar.vertical": "hidden",
+  "editor.scrollbar.horizontal": "hidden",
+  "editor.rulers": [81],
+  "editor.tabSize": 2,
+  "editor.minimap.enabled": false,
+  "editor.minimap.renderCharacters": false,
+  "explorer.autoReveal": false,
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.titleScrollbarVisibility": "hidden",
+  "workbench.sideBar.location": "right",
+  "workbench.editor.empty.hint": "hidden",
+  "workbench.preferredLightColorTheme": "Monokai Pro Light",
+  "workbench.preferredDarkColorTheme": "Monokai Pro (Filter Spectrum)",
+  "workbench.iconTheme": "Monokai Pro (Filter Spectrum) Icons",
+  "window.restoreWindows": "none",
+  "window.autoDetectColorScheme": true,
+  "window.newWindowProfile": "Default",
+  "window.titleBarStyle": "custom",
+  "workbench.experimental.modernUI": true,
+  "workbench.experimental.modernUIEditorTabStyle": "pill",
+  "workbench.colorCustomizations": {
+    "panelTitle.connectedTabsBorder": "#00000000",
+    "sideBarTitle.connectedTabsBorder": "#00000000",
+  },
+  "indentRainbow.colors": [
+    "rgba(255, 121, 198, 0.04)",
+    "rgba(189, 147, 249, 0.04)",
+    "rgba(80, 250, 123, 0.04)",
+    "rgba(139, 233, 253, 0.04)",
+    "rgba(255, 184, 108, 0.04)",
+  ],
+  "indentRainbow.errorColor": "rgba(255, 85, 85, 0.30)",
+  //-------------------------------Misc Settings---------------------------------
+  "chat.disableAIFeatures": true,
+  "git.enableSmartCommit": true,
+  "git.confirmSync": false,
+  "git.autofetch": true,
+  "git.openRepositoryInParentFolders": "always",
+  "diffEditor.ignoreTrimWhitespace": false,
+  "extensions.ignoreRecommendations": true,
+  "extensions.showRecommendationsOnlyOnDemand": true,
+  "chat.commandCenter.enabled": false,
+  "security.workspace.trust.untrustedFiles": "open",
+  "remote.autoForwardPorts": false,
+  "terminal.integrated.initialHint": false,
+  "terminal.integrated.enableImages": true,
+  "diffEditor.renderSideBySide": false,
+  //----------------------------Language Settings--------------------------------
+  //----//JS/TS------------------------------------------------------------------
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.tabSize": 2,
+  },
+  "typescript.updateImportsOnFileMove.enabled": "always",
+
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "javascript.updateImportsOnFileMove.enabled": "always",
+  //----//Web--------------------------------------------------------------------
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+  },
+  "yaml.schemas": {
+    "file:///c%3A/Users/sins/.vscode/extensions/atlassian.atlascode-3.8.3/resources/schemas/pipelines-schema.json": "bitbucket-pipelines.yml",
+  },
+  "[gdscript]": {
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4,
+    "editor.autoClosingBrackets": "always",
+  },
+  "redhat.telemetry.enabled": false,
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+  },
+  "workbench.colorTheme": "Monokai Pro (Filter Spectrum)",
+  "extensions.supportAgentsWindow": {
+    "monokai.theme-monokai-pro-vscode": true
+  },
+  "hediet.vscode-drawio.resizeImages": null,
+  "hediet.vscode-drawio.theme": "auto",
+  "hediet.vscode-drawio.appearance": "automatic",
+  "hediet.vscode-drawio.codeLinkActivated": true,
+  "claudeCode.preferredLocation": "sidebar",
+  "claudeCode.hideOnboarding": true,
+  "claudeCode.newLook": true,
+  "window.commandCenter": false,
+}
