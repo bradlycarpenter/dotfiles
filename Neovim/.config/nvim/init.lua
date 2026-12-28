@@ -273,27 +273,19 @@ do
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
 
-  require('mini.tabline').setup()
-
-  local function link_tabline()
-    local links = {
-      Current = 'MiniStatuslineModeInsert',
-      Visible = 'MiniStatuslineDevinfo',
-      Hidden = 'MiniStatuslineFilename',
-      ModifiedCurrent = 'MiniStatuslineModeInsert',
-      ModifiedVisible = 'MiniStatuslineDevinfo',
-      ModifiedHidden = 'MiniStatuslineFilename',
-      Fill = 'MiniStatuslineFilename',
-    }
-    for name, target in pairs(links) do
-      vim.api.nvim_set_hl(0, 'MiniTabline' .. name, { link = target })
+  function _G.tabline()
+    local current = vim.api.nvim_get_current_tabpage()
+    local parts = {}
+    for i, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      local buf = vim.api.nvim_win_get_buf(vim.api.nvim_tabpage_get_win(tab))
+      local name = vim.fs.basename(vim.api.nvim_buf_get_name(buf))
+      local label = name == '' and '[No Name]' or MiniIcons.get('file', name) .. ' ' .. name:gsub('%%', '%%%%')
+      local hl = tab == current and 'MiniStatuslineModeInsert' or 'MiniStatuslineFilename'
+      parts[i] = ('%%#%s#%%%dT %s%s '):format(hl, i, label, vim.bo[buf].modified and '[+]' or '')
     end
+    return table.concat(parts) .. '%#MiniStatuslineFilename#%T%=%999X 󰅖 %X'
   end
-  link_tabline()
-  vim.api.nvim_create_autocmd('ColorScheme', {
-    group = vim.api.nvim_create_augroup('tabline-statusline-colors', { clear = true }),
-    callback = link_tabline,
-  })
+  vim.o.tabline = '%!v:lua.tabline()'
 end
 
 do
