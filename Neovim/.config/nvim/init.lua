@@ -189,6 +189,7 @@ do
     delay = 0,
     icons = { mappings = vim.g.have_nerd_font },
     spec = {
+      { '<leader>a', group = '[A]I Claude', mode = { 'n', 'v' } },
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
@@ -271,6 +272,28 @@ do
 
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
+
+  require('mini.tabline').setup()
+
+  local function link_tabline()
+    local links = {
+      Current = 'MiniStatuslineModeInsert',
+      Visible = 'MiniStatuslineDevinfo',
+      Hidden = 'MiniStatuslineFilename',
+      ModifiedCurrent = 'MiniStatuslineModeInsert',
+      ModifiedVisible = 'MiniStatuslineDevinfo',
+      ModifiedHidden = 'MiniStatuslineFilename',
+      Fill = 'MiniStatuslineFilename',
+    }
+    for name, target in pairs(links) do
+      vim.api.nvim_set_hl(0, 'MiniTabline' .. name, { link = target })
+    end
+  end
+  link_tabline()
+  vim.api.nvim_create_autocmd('ColorScheme', {
+    group = vim.api.nvim_create_augroup('tabline-statusline-colors', { clear = true }),
+    callback = link_tabline,
+  })
 end
 
 do
@@ -627,6 +650,27 @@ end
 
 do
   require 'kickstart.plugins.autopairs'
+end
+
+do
+  vim.pack.add { gh 'coder/claudecode.nvim' }
+  require('claudecode').setup { focus_after_send = true }
+
+  vim.keymap.set('n', '<leader>ac', '<cmd>ClaudeCode<CR>', { desc = 'Toggle [C]laude' })
+  vim.keymap.set('n', '<leader>af', '<cmd>ClaudeCodeFocus<CR>', { desc = '[F]ocus Claude' })
+  vim.keymap.set('n', '<leader>ar', '<cmd>ClaudeCode --resume<CR>', { desc = '[R]esume a Claude session' })
+  vim.keymap.set('n', '<leader>aC', '<cmd>ClaudeCode --continue<CR>', { desc = '[C]ontinue the last Claude session' })
+  vim.keymap.set('n', '<leader>am', '<cmd>ClaudeCodeSelectModel<CR>', { desc = 'Select Claude [M]odel' })
+  vim.keymap.set('n', '<leader>ab', '<cmd>ClaudeCodeAdd %<CR>', { desc = 'Add current [B]uffer' })
+  vim.keymap.set('x', '<leader>as', '<cmd>ClaudeCodeSend<CR>', { desc = '[S]end selection to Claude' })
+  vim.keymap.set('n', '<leader>aa', '<cmd>ClaudeCodeDiffAccept<CR>', { desc = '[A]ccept diff' })
+  vim.keymap.set('n', '<leader>ad', '<cmd>ClaudeCodeDiffDeny<CR>', { desc = '[D]eny diff' })
+
+  vim.api.nvim_create_autocmd('FileType', {
+    group = vim.api.nvim_create_augroup('claudecode-oil', { clear = true }),
+    pattern = 'oil',
+    callback = function(args) vim.keymap.set('n', '<leader>as', '<cmd>ClaudeCodeTreeAdd<CR>', { buf = args.buf, desc = '[S]end file to Claude' }) end,
+  })
 end
 
 -- vim: ts=2 sts=2 sw=2 et
