@@ -132,7 +132,8 @@ do
   require('guess-indent').setup {}
 
   vim.pack.add { gh 'lewis6991/gitsigns.nvim' }
-  require('gitsigns').setup {
+  local gitsigns = require 'gitsigns'
+  gitsigns.setup {
     signs = {
       add = { text = '+' }, ---@diagnostic disable-line: missing-fields
       change = { text = '~' }, ---@diagnostic disable-line: missing-fields
@@ -140,6 +141,47 @@ do
       topdelete = { text = '‾' }, ---@diagnostic disable-line: missing-fields
       changedelete = { text = '~' }, ---@diagnostic disable-line: missing-fields
     },
+    on_attach = function(bufnr)
+      local function map(mode, l, r, opts)
+        opts = opts or {}
+        opts.buf = bufnr
+        vim.keymap.set(mode, l, r, opts)
+      end
+
+      map('n', ']c', function()
+        if vim.wo.diff then
+          vim.cmd.normal { ']c', bang = true }
+        else
+          gitsigns.nav_hunk 'next'
+        end
+      end, { desc = 'Jump to next git [c]hange' })
+
+      map('n', '[c', function()
+        if vim.wo.diff then
+          vim.cmd.normal { '[c', bang = true }
+        else
+          gitsigns.nav_hunk 'prev'
+        end
+      end, { desc = 'Jump to previous git [c]hange' })
+
+      map('v', '<leader>hs', function() gitsigns.stage_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [s]tage hunk' })
+      map('v', '<leader>hr', function() gitsigns.reset_hunk { vim.fn.line '.', vim.fn.line 'v' } end, { desc = 'git [r]eset hunk' })
+      map('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk' })
+      map('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk' })
+      map('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer' })
+      map('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'git [R]eset buffer' })
+      map('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk' })
+      map('n', '<leader>hi', gitsigns.preview_hunk_inline, { desc = 'git preview hunk [i]nline' })
+      map('n', '<leader>hb', function() gitsigns.blame_line { full = true } end, { desc = 'git [b]lame line' })
+      map('n', '<leader>hd', gitsigns.diffthis, { desc = 'git [d]iff against index' })
+      map('n', '<leader>hD', function() gitsigns.diffthis '@' end, { desc = 'git [D]iff against last commit' })
+      map('n', '<leader>hQ', function() gitsigns.setqflist 'all' end, { desc = 'git hunk [Q]uickfix list (all files in repo)' })
+      map('n', '<leader>hq', gitsigns.setqflist, { desc = 'git hunk [q]uickfix list (all changes in this file)' })
+      map('n', '<leader>tb', gitsigns.toggle_current_line_blame, { desc = '[T]oggle git show [b]lame line' })
+      map('n', '<leader>tw', gitsigns.toggle_word_diff, { desc = '[T]oggle git intra-line [w]ord diff' })
+
+      map({ 'o', 'x' }, 'ih', gitsigns.select_hunk, { desc = 'text object [i]nside [h]unk' })
+    end,
   }
 
   vim.pack.add { gh 'folke/which-key.nvim' }
@@ -365,7 +407,10 @@ do
     clangd = {
       cmd = { 'clangd', '--background-index', '--header-insertion=never' },
     },
-    ts_ls = {},
+    gopls = {},
+    tsc = {},
+    -- Without this, oxlint also starts in projects that don't use it and fails with an error.
+    oxlint = { workspace_required = true },
 
     stylua = {},
 
@@ -411,9 +456,16 @@ do
 
   require('mason').setup {}
 
-  local ensure_installed = vim.tbl_keys(servers or {})
-  if vim.fn.has 'mac' == 1 then ensure_installed = vim.tbl_filter(function(name) return name ~= 'clangd' end, ensure_installed) end
+  require('mason-lspconfig').setup {
+    automatic_enable = false,
+  }
+
+  -- tsc and oxlint run from each project's node_modules, so the editor uses the same version as CI.
+  local not_from_mason = { tsc = true, oxlint = true, clangd = vim.fn.has 'mac' == 1 }
+  local ensure_installed = vim.tbl_filter(function(name) return not not_from_mason[name] end, vim.tbl_keys(servers))
   vim.list_extend(ensure_installed, {
+    'goimports',
+    'oxfmt',
     'prettier',
     'prettierd',
   })
@@ -428,6 +480,20 @@ end
 
 do
   vim.pack.add { gh 'stevearc/conform.nvim' }
+  local oxfmt_configs = { '.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts', 'oxfmt.config.mts' }
+
+  local function is_prettier_marker(name, path)
+    if name:match '^%.prettierrc' or name:match '^prettier%.config%.' then return true end
+    if name ~= 'package.json' then return false end
+    local ok, lines = pcall(vim.fn.readfile, vim.fs.joinpath(path, name))
+    return ok and table.concat(lines, '\n'):find '"prettier"%s*:' ~= nil
+  end
+
+  local function web(bufnr)
+    if not vim.fs.root(bufnr, oxfmt_configs) and vim.fs.root(bufnr, is_prettier_marker) then return { 'prettierd', 'prettier', stop_after_first = true } end
+    return { 'oxfmt' }
+  end
+
   require('conform').setup {
     notify_on_error = false,
     format_on_save = function(bufnr)
@@ -442,20 +508,21 @@ do
       lsp_format = 'fallback',
     },
     formatters_by_ft = {
-      css = { 'prettierd', 'prettier', stop_after_first = true },
-      graphql = { 'prettierd', 'prettier', stop_after_first = true },
-      html = { 'prettierd', 'prettier', stop_after_first = true },
-      javascript = { 'prettierd', 'prettier', stop_after_first = true },
-      javascriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-      json = { 'prettierd', 'prettier', stop_after_first = true },
-      jsonc = { 'prettierd', 'prettier', stop_after_first = true },
-      less = { 'prettierd', 'prettier', stop_after_first = true },
-      markdown = { 'prettierd', 'prettier', stop_after_first = true },
-      scss = { 'prettierd', 'prettier', stop_after_first = true },
-      typescript = { 'prettierd', 'prettier', stop_after_first = true },
-      typescriptreact = { 'prettierd', 'prettier', stop_after_first = true },
-      vue = { 'prettierd', 'prettier', stop_after_first = true },
-      yaml = { 'prettierd', 'prettier', stop_after_first = true },
+      go = { 'goimports' },
+      css = web,
+      graphql = web,
+      html = web,
+      javascript = web,
+      javascriptreact = web,
+      json = web,
+      jsonc = web,
+      less = web,
+      markdown = web,
+      scss = web,
+      typescript = web,
+      typescriptreact = web,
+      vue = web,
+      yaml = web,
     },
   }
 
@@ -495,7 +562,32 @@ end
 do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'objc', 'query', 'vim', 'vimdoc' }
+  local parsers = {
+    'bash',
+    'c',
+    'css',
+    'diff',
+    'go',
+    'gomod',
+    'gosum',
+    'gowork',
+    'html',
+    'javascript',
+    'json',
+    'just',
+    'lua',
+    'luadoc',
+    'markdown',
+    'markdown_inline',
+    'objc',
+    'query',
+    'toml',
+    'tsx',
+    'typescript',
+    'vim',
+    'vimdoc',
+    'yaml',
+  }
   require('nvim-treesitter').install(parsers)
 
   vim.treesitter.language.register('objc', 'objcpp')
@@ -503,12 +595,13 @@ do
   ---@param buf integer
   ---@param language string
   local function treesitter_try_attach(buf, language)
+    if not vim.api.nvim_buf_is_valid(buf) then return end
     if not vim.treesitter.language.add(language) then return end
     vim.treesitter.start(buf, language)
 
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
 
-    if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
+    if has_indent_query then vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
   end
 
   local available_parsers = require('nvim-treesitter').get_available()
