@@ -190,6 +190,7 @@ do
     icons = { mappings = vim.g.have_nerd_font },
     spec = {
       { '<leader>a', group = '[A]I Claude', mode = { 'n', 'v' } },
+      { '<leader>g', group = '[G]it' },
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
       { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } },
@@ -683,6 +684,12 @@ do
     pattern = 'oil',
     callback = function(args) vim.keymap.set('n', '<leader>as', '<cmd>ClaudeCodeTreeAdd<CR>', { buf = args.buf, desc = '[S]end file to Claude' }) end,
   })
+end
+
+do
+  local lazygit = require 'custom.lazygit'
+  vim.keymap.set('n', '<leader>gg', function() lazygit.open() end, { desc = 'Lazy[G]it' })
+  vim.keymap.set('n', '<leader>gf', lazygit.file_history, { desc = 'Current [F]ile history' })
 end
 
 -- vim: ts=2 sts=2 sw=2 et
