@@ -273,6 +273,20 @@ do
   ---@diagnostic disable-next-line: duplicate-set-field
   statusline.section_location = function() return '%2l:%-2v' end
 
+  local function set_tab_colors()
+    local function theme(name) return vim.api.nvim_get_hl(0, { name = name, link = false }) end
+    local fill = theme('TabLineFill').bg
+    vim.api.nvim_set_hl(0, 'TabActive', { fg = theme('TabLineSel').fg })
+    vim.api.nvim_set_hl(0, 'TabInactive', { fg = theme('TabLine').fg, bg = fill })
+    -- A group without a background takes TabLineFill's, so that one has to be transparent too.
+    vim.api.nvim_set_hl(0, 'TabLineFill', {})
+  end
+  set_tab_colors()
+  vim.api.nvim_create_autocmd('ColorScheme', {
+    group = vim.api.nvim_create_augroup('tab-colors', { clear = true }),
+    callback = set_tab_colors,
+  })
+
   function _G.tabline()
     local current = vim.api.nvim_get_current_tabpage()
     local parts = {}
@@ -280,10 +294,10 @@ do
       local buf = vim.api.nvim_win_get_buf(vim.api.nvim_tabpage_get_win(tab))
       local name = vim.fs.basename(vim.api.nvim_buf_get_name(buf))
       local label = name == '' and '[No Name]' or MiniIcons.get('file', name) .. ' ' .. name:gsub('%%', '%%%%')
-      local hl = tab == current and 'MiniStatuslineModeInsert' or 'MiniStatuslineFilename'
+      local hl = tab == current and 'TabActive' or 'TabInactive'
       parts[i] = ('%%#%s#%%%dT %s%s '):format(hl, i, label, vim.bo[buf].modified and '[+]' or '')
     end
-    return table.concat(parts) .. '%#MiniStatuslineFilename#%T%=%999X 󰅖 %X'
+    return table.concat(parts) .. '%#TabInactive#%T%=%999X 󰅖 %X'
   end
   vim.o.tabline = '%!v:lua.tabline()'
 end
@@ -646,7 +660,13 @@ end
 
 do
   vim.pack.add { gh 'coder/claudecode.nvim' }
-  require('claudecode').setup { focus_after_send = true }
+  local claude = require 'custom.claude'
+  require('claudecode').setup {
+    focus_after_send = true,
+    port_range = claude.port_range(),
+    terminal = { provider = claude.provider() },
+  }
+  claude.route_mentions()
 
   vim.keymap.set('n', '<leader>ac', '<cmd>ClaudeCode<CR>', { desc = 'Toggle [C]laude' })
   vim.keymap.set('n', '<leader>af', '<cmd>ClaudeCodeFocus<CR>', { desc = '[F]ocus Claude' })
