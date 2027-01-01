@@ -1,0 +1,14 @@
+{{- if eq .chezmoi.os "windows" -}}
+$ErrorActionPreference = 'Stop'
+
+$target = (Resolve-Path -LiteralPath '{{ .chezmoi.workingTree | replace "'" "''" }}/Neovim/.config/nvim').ProviderPath
+$link = Join-Path $env:LOCALAPPDATA 'nvim'
+
+$existing = Get-Item -LiteralPath $link -Force -ErrorAction SilentlyContinue
+if ($existing) {
+    if ($existing.LinkType -and @($existing.Target)[0] -eq $target) { exit 0 }
+    throw "$link already exists. Move it away, then run 'chezmoi apply' again."
+}
+
+New-Item -ItemType Junction -Path $link -Target $target | Out-Null
+{{ end -}}
